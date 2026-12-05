@@ -26,6 +26,7 @@ function addProductToJson(product, extraFields = {}) {
     _id: product._id.toString(),
     name: product.name,
     price: product.price,
+    currency: 'LKR',
     description: product.description,
     image: product.image,
     category: product.category,
@@ -49,6 +50,7 @@ function updateProductInJson(product, extraFields = {}) {
       _id: product._id.toString(),
       name: product.name,
       price: product.price,
+      currency: 'LKR',
       description: product.description,
       image: product.image,
       category: product.category,
@@ -159,9 +161,7 @@ export const createProduct = async (req, res) => {
       keyIngredients: productData.keyIngredients ? productData.keyIngredients.split(',').map(s => s.trim()).filter(Boolean) : [],
       howToUse: productData.howToUse || '',
     };
-    delete productData.keyBenefits;
-    delete productData.keyIngredients;
-    delete productData.howToUse;
+    Object.assign(productData, extraFields);
 
     if (req.file) {
       productData.image = `uploads/${req.file.filename}`;
@@ -186,15 +186,14 @@ export const updateProduct = async (req, res) => {
     const extraFields = {};
     if (updateData.keyBenefits !== undefined) {
       extraFields.keyBenefits = updateData.keyBenefits.split(',').map(s => s.trim()).filter(Boolean);
-      delete updateData.keyBenefits;
+      updateData.keyBenefits = extraFields.keyBenefits;
     }
     if (updateData.keyIngredients !== undefined) {
       extraFields.keyIngredients = updateData.keyIngredients.split(',').map(s => s.trim()).filter(Boolean);
-      delete updateData.keyIngredients;
+      updateData.keyIngredients = extraFields.keyIngredients;
     }
     if (updateData.howToUse !== undefined) {
       extraFields.howToUse = updateData.howToUse;
-      delete updateData.howToUse;
     }
 
     if (req.file) {
