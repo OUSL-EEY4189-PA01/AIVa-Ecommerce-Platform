@@ -28,6 +28,8 @@ const orderSchema = new mongoose.Schema({
         required: true,
         enum: ['Card', 'COD']
     },
+    itemsPrice: { type: Number },
+    shippingPrice: { type: Number },
     totalPrice: { type: Number, required: true },
     isPaid: { type: Boolean, default: false },
     paidAt: { type: Date },
