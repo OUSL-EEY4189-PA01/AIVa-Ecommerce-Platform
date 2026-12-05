@@ -44,10 +44,18 @@ export const loginUser = async (req, res) => {
 
         const isPasswordValid = await bcrypt.compare(password, user.password);
 
-        const token = generateToken(user._id);
-
         if(isPasswordValid){
-            res.json({token, user: {id: user._id, name: user.name, isAdmin: user.isAdmin}});
+            const token = generateToken(user);
+
+            res.json({
+                token,
+                user: {
+                    _id: user._id,
+                    name: user.name,
+                    email: user.email,
+                    isAdmin: user.isAdmin,
+                },
+            });
         
         }else{
             res.status(400).json({ message: "Invalid Password" });
