@@ -33,6 +33,18 @@ const productSchema = new mongoose.Schema({
     type: String,
     default: '',
   },
+  keyBenefits: {
+    type: [String],
+    default: [],
+  },
+  keyIngredients: {
+    type: [String],
+    default: [],
+  },
+  howToUse: {
+    type: String,
+    default: '',
+  },
 }, { timestamps: true });
 
 const Product = mongoose.model('Product', productSchema);
