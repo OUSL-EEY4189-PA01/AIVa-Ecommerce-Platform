@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import Order from '../models/orderModel.js';
 import Cart from '../models/cartModel.js';
 import Product from '../models/productModel.js';
+import { calculateOrderPricing } from '../utils/orderPricing.js';
 import dotenv from 'dotenv';
 
 
@@ -11,37 +12,43 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const createCheckoutSession = async (req, res) => {
     try {
-        const { orderItems, shippingAddress, totalPrice } = req.body;
+        const { orderItems, shippingAddress } = req.body;
 
         if (!orderItems || orderItems.length === 0) {
             return res.status(400).json({ message: 'No items in order' });
         }
 
-        const lineItems = orderItems.map(item => ({
+        const pricing = await calculateOrderPricing(orderItems);
+        const lineItems = pricing.orderItems.map(item => ({
             price_data: {
                 currency: 'lkr',
                 product_data: {
                     name: item.name,
-                    images: item.image ? [`http://localhost:5000/${item.image}`] : [],
                 },
                 unit_amount: Math.round(item.price * 100),
             },
             quantity: item.qty,
         }));
 
+        if (pricing.shippingPrice > 0) {
+            lineItems.push({
+                price_data: {
+                    currency: 'lkr',
+                    product_data: { name: 'Shipping' },
+                    unit_amount: Math.round(pricing.shippingPrice * 100),
+                },
+                quantity: 1,
+            });
+        }
 
         const order = new Order({
             user: req.user._id,
-            orderItems: orderItems.map(item => ({
-                name: item.name,
-                qty: item.qty,
-                image: item.image,
-                price: item.price,
-                product: item.product,
-            })),
+            orderItems: pricing.orderItems,
             shippingAddress,
             paymentMethod: 'Card',
-            totalPrice,
+            itemsPrice: pricing.itemsPrice,
+            shippingPrice: pricing.shippingPrice,
+            totalPrice: pricing.totalPrice,
             isPaid: false,
         });
         const savedOrder = await order.save();
@@ -67,7 +74,7 @@ export const createCheckoutSession = async (req, res) => {
         });
     } catch (err) {
         console.error('Stripe error:', err);
-        res.status(500).json({ message: 'Payment failed', error: err.message });
+        res.status(err.statusCode || 500).json({ message: err.message || 'Payment failed' });
     }
 };
 
