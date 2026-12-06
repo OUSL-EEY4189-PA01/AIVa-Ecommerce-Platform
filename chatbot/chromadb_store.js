@@ -17,8 +17,9 @@ export async function initializeStore() {
     const productCollection = await client.getOrCreateCollection({ name: "products" });
 
     for (const product of products) {
+        const currency = product.currency || "LKR";
         const text = `${product.name} by ${product.brand}. 
-            Category: ${product.category}. Price: ${product.price} LKR. 
+            Category: ${product.category}. Price: ${currency} ${product.price}.
             ${product.description} 
             Ingredients: ${product.keyIngredients.join(", ")}. 
             Benefits: ${product.keyBenefits.join(", ")}. 
@@ -32,6 +33,7 @@ export async function initializeStore() {
             brand: product.brand,
             category: product.category,
             price: product.price,
+            currency,
             description: product.description,
             keyIngredients: product.keyIngredients.join(", "),
             keyBenefits: product.keyBenefits.join(", "),
