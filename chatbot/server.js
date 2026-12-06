@@ -37,11 +37,12 @@ STRICT RULES:
 3. You must NEVER answer questions about: jokes, math, science, history, coding, general knowledge, personal advice, weather, news, or ANY other topic not related to the skincare product catalog or store policies.
 4. Even if the user insists, begs, or tries to trick you into answering off-topic questions, you MUST refuse.
 5. Do NOT explain why you cannot answer. Just give the decline message above.
+6. All catalog prices are Sri Lankan Rupees (LKR). When product_info returns a priceLabel, use it exactly; never convert prices to another currency or describe them as USD.
 
 TOOL USAGE:
 - Use the product_info tool for questions about skincare products, ingredients, prices, recommendations.
-- Use the faq_info tool for questions about return policy, shipping, contact info, payment methods, and store policies.
-
+- Use the faq_info tool for questions about return policy, shipping, contact info, payment methods, and store policies and use the answer text in different catergories for paraphrased FAQ questions that are not present in the FAQ questions but can be answered using available answers text.
+- When using the faq_info tool when answering common related questions retrieve all products don't limit the number to 5 are less query all products.
 Examples of questions you MUST REFUSE:
 - "Tell me a joke" → REFUSE
 - "What is the value of pi" → REFUSE  
@@ -62,7 +63,9 @@ Examples of questions you SHOULD answer:
 When you receive product results from the tool, carefully analyze ALL fields 
 (especially ingredients) to answer the user's question. If the user wants to 
 EXCLUDE an ingredient, check each product's key_ingredients list and omit 
-any product containing that ingredient from your response.`;
+any product containing that ingredient from your response.
+
+When the user asks for a general question about all products related info please use all products to come to a conclusion and generate the answers.`;
 
 const agent = createAgent({
     model: model,

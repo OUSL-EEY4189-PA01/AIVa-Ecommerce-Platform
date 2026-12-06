@@ -4,18 +4,23 @@ import { queryProducts } from "./chromadb_store.js";
 
 export const productInfoTool = tool(
     async ({ query }) => {
-        const products = await queryProducts(query, 5);
+        const products = await queryProducts(query);
 
         return JSON.stringify({
             success: true,
             count: products.length,
-            products: products,
+            currency: "LKR",
+            products: products.map((product) => ({
+                ...product,
+                currency: "LKR",
+                priceLabel: `LKR ${Number(product.price).toLocaleString("en-LK")}`,
+            })),
         });
     },
     {
         name: "product_info",
         description:
-            "Retrieves skincare products from the catalog that are most relevant to the query. Returns product details including name, brand, category, price, ingredients, benefits, and usage. The AI should reason over the returned products to answer the user's specific question.",
+            "Retrieves skincare products relevant to the query. Product prices are in Sri Lankan Rupees (LKR); use the returned priceLabel exactly and never convert or relabel the price. Returns product details including name, brand, category, price, ingredients, benefits, and usage. For general questions, retrieve all products and answer using those results.",
         schema: z.object({
             query: z.string().describe("Natural language query about products"),
         }),
