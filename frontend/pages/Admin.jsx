@@ -99,7 +99,7 @@ const Admin = () => {
 
   const openModal = (product = null) => {
     setEditingProduct(product);
-    setProductForm(product ? { name: product.name, price: product.price, description: product.description, category: product.category, stock: product.stock, brand: product.brand || '', keyBenefits: '', keyIngredients: '', howToUse: '' } : { name: '', price: '', description: '', category: '', stock: '', brand: '', keyBenefits: '', keyIngredients: '', howToUse: '' });
+    setProductForm(product ? { name: product.name, price: product.price, description: product.description, category: product.category, stock: product.stock, brand: product.brand || '', keyBenefits: (product.keyBenefits || []).join(', '), keyIngredients: (product.keyIngredients || []).join(', '), howToUse: product.howToUse || '' } : { name: '', price: '', description: '', category: '', stock: '', brand: '', keyBenefits: '', keyIngredients: '', howToUse: '' });
     setImageFile(null);
     setShowModal(true);
   };
