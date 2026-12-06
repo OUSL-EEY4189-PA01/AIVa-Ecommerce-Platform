@@ -26,7 +26,7 @@ const ProductCard = ({ product }) => (
       {product.name}
     </h3>
     <p className="mt-1 text-lg font-medium text-gray-900" style={{ width: '100%' }}>
-      ${product.price}
+      LKR {product.price?.toFixed(2)}
     </p>
   </Link>
 );
