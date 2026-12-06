@@ -4,7 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import api from '../utils/api';
 
 const Profile = () => {
-  const { user, checkAuth } = useAuth();
+  const { user, updateUser } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('orders');
   const [orders, setOrders] = useState([]);
@@ -22,6 +22,10 @@ const Profile = () => {
     }
     fetchOrders();
   }, [user, navigate]);
+
+  useEffect(() => {
+    setProfileForm({ name: user?.name || '', email: user?.email || '' });
+  }, [user]);
 
   const fetchOrders = async () => {
     try {
@@ -42,8 +46,8 @@ const Profile = () => {
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
     try {
-      await api.put('/users/profile', profileForm);
-      await checkAuth();
+      const { data } = await api.put('/users/profile', profileForm);
+      updateUser(data);
       setEditMode(false);
       showMessage('success', 'Profile updated successfully');
     } catch (err) {
@@ -70,6 +74,17 @@ const Profile = () => {
   };
 
   const formatDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const receiptItemsPrice = selectedOrder?.itemsPrice ?? selectedOrder?.orderItems.reduce(
+    (sum, item) => sum + item.price * item.qty,
+    0
+  );
+  const receiptShippingPrice = selectedOrder?.shippingPrice ?? Math.max(
+    0,
+    selectedOrder?.totalPrice - receiptItemsPrice
+  );
+  const visibleOrders = orders.filter(order =>
+    order.paymentMethod === 'COD' || (order.paymentMethod === 'Card' && order.isPaid)
+  );
 
   if (loading) return <div className="min-h-screen flex items-center justify-center text-black/50">Loading...</div>;
 
@@ -108,14 +123,14 @@ const Profile = () => {
         {/* Orders */}
         {activeTab === 'orders' && (
           <div>
-            {orders.length === 0 ? (
+            {visibleOrders.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-black/50 mb-4">No orders yet</p>
                 <Link to="/products" className="px-6 py-3 bg-black text-white text-sm font-medium hover:bg-black/80">Start Shopping</Link>
               </div>
             ) : (
               <div className="space-y-4">
-                {orders.map((order) => (
+                {visibleOrders.map((order) => (
                   <div
                     key={order._id}
                     className="border border-black/10 p-6 cursor-pointer hover:border-black/30 hover:shadow-sm transition-all"
@@ -323,11 +338,11 @@ const Profile = () => {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-black/50">Subtotal</span>
-                    <span>LKR {selectedOrder.itemsPrice?.toFixed(2) || (selectedOrder.totalPrice - (selectedOrder.shippingPrice || 0)).toFixed(2)}</span>
+                    <span>LKR {receiptItemsPrice.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-black/50">Shipping</span>
-                    <span>LKR {selectedOrder.shippingPrice?.toFixed(2) || '0.00'}</span>
+                    <span>LKR {receiptShippingPrice.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between pt-3 border-t border-black/10 text-lg font-bold">
                     <span>Total</span>
