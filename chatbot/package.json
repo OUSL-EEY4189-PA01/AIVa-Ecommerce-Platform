@@ -1,0 +1,22 @@
+{
+  "name": "chatbot",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@langchain/core": "*",
+    "@langchain/google-genai": "*",
+    "@langchain/mongodb": "*",
+    "chromadb": "*",
+    "cors": "*",
+    "dotenv": "*",
+    "express": "*",
+    "langchain": "*",
+    "mongodb": "*",
+    "zod": "*"
+  }
+}
